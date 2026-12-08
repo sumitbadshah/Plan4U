@@ -1,0 +1,15 @@
+Course: Introduction to Python & Algorithms
+
+Unit 1: Python Basics
+1. Variables, Data Types, and Control Flow (45 minutes)
+2. Functions, Scope, and Modules (60 minutes)
+3. Lists, Dictionaries, and Sets (60 minutes)
+
+Unit 2: Core Data Structures
+4. Stacks and Queues (45 minutes) - Prerequisite: Lists, Dictionaries, and Sets
+5. Linked Lists (60 minutes) - Prerequisite: Lists, Dictionaries, and Sets
+6. Trees and Binary Search Trees (90 minutes) - Prerequisite: Linked Lists
+
+Unit 3: Searching and Sorting
+7. Binary Search (45 minutes) - Prerequisite: Lists, Dictionaries, and Sets
+8. Merge Sort and Quick Sort (75 minutes) - Prerequisite: Functions, Scope, and Modules

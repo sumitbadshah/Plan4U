@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% set show_nav = false %}
+{% block title %}Log in — Plan4U{% endblock %}
+{% block content %}
+<div class="min-h-[80vh] flex items-center justify-center">
+  <div class="w-full max-w-md bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 shadow-sm p-8">
+    <div class="flex items-center gap-2.5 mb-6">
+      <div class="w-9 h-9 rounded-xl bg-indigo-brand flex items-center justify-center text-white font-display font-extrabold text-lg">P4</div>
+      <span class="font-display font-bold text-xl text-light-on-surface">Plan4U</span>
+    </div>
+    <h1 class="font-display font-bold text-2xl text-light-on-surface mb-1">Welcome back</h1>
+    <p class="text-sm text-light-on-surface-variant mb-6">Log in to continue your study streak.</p>
+    {% if error is defined and error %}
+    <div class="mb-4 rounded-xl bg-light-error-container text-light-on-error-container px-4 py-3 text-sm font-medium" role="alert">
+      {{ error }}
+    </div>
+    {% endif %}
+    <form method="post" action="/login" class="space-y-4">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <div>
+        <label for="email" class="block text-sm font-medium text-light-on-surface mb-1">Email</label>
+        <input id="email" name="email" type="email" value="{{ email | default('') }}" required class="w-full rounded-xl border-light-outline-variant bg-light-surface focus:border-indigo-brand focus:ring-indigo-brand text-sm" placeholder="you@example.com">
+      </div>
+      <div>
+        <label for="password" class="block text-sm font-medium text-light-on-surface mb-1">Password</label>
+        <input id="password" name="password" type="password" required class="w-full rounded-xl border-light-outline-variant bg-light-surface focus:border-indigo-brand focus:ring-indigo-brand text-sm" placeholder="••••••••">
+      </div>
+      <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-indigo-brand text-white font-semibold text-sm hover:bg-indigo-700 transition">Log in</button>
+    </form>
+    <p class="text-sm text-light-on-surface-variant text-center mt-6">
+      New to Plan4U? <a href="/signup" class="text-indigo-brand font-semibold hover:underline">Create an account</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

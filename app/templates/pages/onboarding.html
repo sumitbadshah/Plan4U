@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% set active_nav = 'plan' %}
+{% block title %}Study Availability — Plan4U{% endblock %}
+{% block content %}
+<div class="max-w-2xl mx-auto">
+  <h1 class="font-display font-bold text-2xl md:text-3xl text-light-on-surface mb-2">Set your weekly study time</h1>
+  <p class="text-sm text-light-on-surface-variant mb-6">Enter how many minutes you can study each day. Set 0 for rest days.</p>
+
+  {% if error is defined and error %}
+  <div class="mb-4 rounded-xl bg-light-error-container text-light-on-error-container px-4 py-3 text-sm font-medium" role="alert">
+    {{ error }}
+  </div>
+  {% endif %}
+
+  <form method="post" action="/onboarding" class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-6 space-y-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      {% for day in weekdays %}
+      <div class="flex items-center justify-between gap-3 p-3 rounded-xl bg-light-surface-container-low">
+        <label for="day_{{ loop.index0 }}" class="text-sm font-semibold text-light-on-surface">{{ day }}</label>
+        <div class="flex items-center gap-2">
+          <input id="day_{{ loop.index0 }}" name="minutes_{{ loop.index0 }}" type="number" min="0" max="720" value="{{ minutes_map.get(loop.index0, 0) }}" class="w-24 rounded-lg border-light-outline-variant bg-white text-sm text-right focus:border-indigo-brand focus:ring-indigo-brand">
+          <span class="text-xs text-light-on-surface-variant">min</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+
+    <div>
+      <label for="timezone" class="block text-sm font-semibold text-light-on-surface mb-1">Time zone</label>
+      <input id="timezone" name="timezone" type="text" value="{{ timezone | default('Asia/Kolkata') }}" class="w-full rounded-xl border-light-outline-variant bg-light-surface text-sm focus:border-indigo-brand focus:ring-indigo-brand">
+    </div>
+
+    <div class="flex justify-end">
+      <button type="submit" class="px-6 py-2.5 rounded-xl bg-indigo-brand text-white text-sm font-semibold hover:bg-indigo-700 transition">Save &amp; Continue</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

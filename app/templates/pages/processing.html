@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+{% set active_nav = 'plan' %}
+{% block title %}Processing Syllabus — Plan4U{% endblock %}
+{% block content %}
+<div class="max-w-lg mx-auto mt-12 bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-8 text-center"
+     {% if job and job.status in ['queued', 'running'] %}
+     hx-get="/subjects/{{ subject_id }}/status" hx-trigger="every 2s" hx-swap="outerHTML" hx-select="main > div > div"
+     {% endif %}>
+  {% if job and job.status == 'failed' %}
+  <div class="w-12 h-12 rounded-2xl bg-light-error-container text-light-on-error-container mx-auto flex items-center justify-center mb-4">
+    <span class="material-symbols-rounded text-[28px]">error</span>
+  </div>
+  <h1 class="font-display font-bold text-xl text-light-on-surface mb-2">Could not extract topics</h1>
+  <p class="text-sm text-light-on-error-container bg-light-error-container rounded-xl p-3 mb-6">{{ job.error }}</p>
+  <div class="flex flex-wrap justify-center gap-3">
+    <a href="/subjects/new" class="px-4 py-2 rounded-xl border border-light-outline-variant text-sm font-semibold text-light-on-surface hover:bg-light-surface-container">Try again</a>
+    <a href="/subjects/{{ subject_id }}/review" class="px-4 py-2 rounded-xl bg-indigo-brand text-white text-sm font-semibold hover:bg-indigo-700">Enter topics manually</a>
+  </div>
+  {% else %}
+  <div class="w-12 h-12 rounded-2xl bg-light-primary-container text-light-on-primary-container mx-auto flex items-center justify-center mb-4 animate-pulse">
+    <span class="material-symbols-rounded text-[28px]">auto_awesome</span>
+  </div>
+  <h1 class="font-display font-bold text-xl text-light-on-surface mb-2">Reading your syllabus…</h1>
+  <p class="text-sm text-light-on-surface-variant mb-6">We're extracting units, topics, and estimated study times. This usually takes a few seconds.</p>
+  <div class="flex flex-wrap justify-center gap-3">
+    <a href="/subjects/new" class="px-4 py-2 rounded-xl border border-light-outline-variant text-sm font-semibold text-light-on-surface hover:bg-light-surface-container">Cancel &amp; Retry</a>
+    <a href="/subjects/{{ subject_id }}/review" class="px-4 py-2 rounded-xl bg-indigo-brand text-white text-sm font-semibold hover:bg-indigo-700">Enter topics manually</a>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

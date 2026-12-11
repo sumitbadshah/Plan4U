@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% set active_nav = 'plan' %}
+{% block title %}Study Plan — Plan4U{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl md:text-3xl text-light-on-surface">Study Plan</h1>
+    <p class="text-sm text-light-on-surface-variant">Day-by-day schedule and exam countdown.</p>
+  </div>
+  <div class="flex flex-wrap items-center gap-2">
+    <a href="/onboarding" class="px-4 py-2 rounded-xl border border-light-outline-variant text-sm font-semibold text-light-on-surface hover:bg-light-surface-container">Edit Availability</a>
+    <form method="post" action="/plan/rebuild">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+      <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-brand text-white text-sm font-semibold hover:bg-indigo-700">Replan from today</button>
+    </form>
+  </div>
+</div>
+
+{% if shortfall_minutes > 0 %}
+<div class="mb-6 bg-light-error-container text-light-on-error-container rounded-2xl p-5" role="alert">
+  <h2 class="font-display font-bold text-base mb-1">Not enough time before your exam ({{ shortfall_minutes }} min short)</h2>
+  <p class="text-sm mb-3">We couldn't fit all topics before your exam date without exceeding your daily study limits. Choose an option:</p>
+  <div class="flex flex-wrap gap-2">
+    <a href="/onboarding" class="px-3.5 py-1.5 rounded-xl bg-white text-light-on-error-container text-xs font-semibold">Add daily study time</a>
+    {% for s in subjects %}
+    <a href="/subjects/{{ s.id }}/review" class="px-3.5 py-1.5 rounded-xl bg-white text-light-on-error-container text-xs font-semibold">Edit {{ s.name }} (drop topics / move exam)</a>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}
+
+{% if subjects %}
+<div class="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+  {% for subj in subjects %}
+  <div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-4">
+    <div class="flex items-center justify-between gap-2 mb-2">
+      <h2 class="font-display font-bold text-base text-light-on-surface truncate">{{ subj.name }}</h2>
+      <a href="/subjects/{{ subj.id }}/review" class="text-xs font-semibold text-indigo-brand hover:underline shrink-0">Edit topics</a>
+    </div>
+    <div class="flex items-center justify-between text-xs text-light-on-surface-variant mb-2">
+      <span>{% if subj.days_left is not none %}{{ subj.days_left }} days until exam{% else %}No exam date{% endif %}</span>
+      <span>{{ subj.pct_done }}% done</span>
+    </div>
+    <div class="w-full h-2 rounded-full bg-light-surface-container overflow-hidden">
+      <div class="h-full rounded-full bg-task-green" style="width: {{ subj.pct_done }}%"></div>
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% endif %}
+
+{% if days_grouped %}
+<div class="space-y-4">
+  {% for day, day_tasks in days_grouped %}
+  <div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-4">
+    <div class="flex items-center justify-between mb-3">
+      <h3 class="font-display font-bold text-sm text-light-on-surface">
+        {{ day.strftime("%A, %b %d") }}
+        {% if day == today %}<span class="ml-1.5 px-2 py-0.5 rounded-full bg-light-primary-container text-light-on-primary-container text-[11px]">Today</span>{% endif %}
+      </h3>
+      <span class="text-xs font-medium text-light-on-surface-variant">{{ day_tasks | sum(attribute='minutes') }} min</span>
+    </div>
+    <div class="divide-y divide-light-outline-variant/40">
+      {% for t in day_tasks %}
+      <div class="py-2.5 flex items-center justify-between gap-3 text-sm">
+        <div class="flex items-center gap-2 min-w-0">
+          <span class="px-2 py-0.5 rounded text-[10px] font-bold uppercase {% if t.kind == 'review' %}bg-light-secondary-container text-light-on-secondary-container{% else %}bg-light-primary-container text-light-on-primary-container{% endif %}">{{ t.kind }}</span>
+          <span class="font-medium text-light-on-surface truncate {% if t.status == 'done' %}line-through opacity-60{% endif %}">{{ t.title }}</span>
+          <span class="text-xs text-light-on-surface-variant hidden sm:inline">· {{ t.subject_name }}</span>
+        </div>
+        <div class="flex items-center gap-3 shrink-0 text-xs text-light-on-surface-variant">
+          <span>{{ t.minutes }}m</span>
+          <span class="font-semibold text-xp-gold">+{{ t.xp_value }} XP</span>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-10 text-center">
+  <span class="material-symbols-rounded text-4xl text-light-outline mb-2">calendar_month</span>
+  <h2 class="font-display font-bold text-lg text-light-on-surface mb-1">Your study plan is empty</h2>
+  <p class="text-sm text-light-on-surface-variant mb-5">Add a subject and confirm its topics to build your schedule.</p>
+  <a href="/subjects/new" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-indigo-brand text-white text-sm font-semibold hover:bg-indigo-700 transition">
+    <span class="material-symbols-rounded text-[18px]">add</span> Add Subject
+  </a>
+</div>
+{% endif %}
+{% endblock %}

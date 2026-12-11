@@ -1,0 +1,70 @@
+{% extends "base.html" %}
+{% set active_nav = 'profile' %}
+{% block title %}Profile — Plan4U{% endblock %}
+{% block content %}
+<div class="mb-6">
+  <h1 class="font-display font-bold text-2xl md:text-3xl text-light-on-surface">{{ current_user.display_name }}</h1>
+  <p class="text-sm text-light-on-surface-variant">{{ current_user.email }}</p>
+</div>
+
+{% if saved is defined and saved %}
+<div class="mb-4 rounded-xl bg-light-success-container text-light-on-success-container px-4 py-3 text-sm font-medium" role="status">
+  Settings saved.
+</div>
+{% endif %}
+{% if error is defined and error %}
+<div class="mb-4 rounded-xl bg-light-error-container text-light-on-error-container px-4 py-3 text-sm font-medium" role="alert">
+  {{ error }}
+</div>
+{% endif %}
+
+<div class="grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+  <div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-4">
+    <p class="text-xs font-medium text-light-on-surface-variant">Level</p>
+    <p class="font-display font-bold text-2xl text-light-on-surface mt-1">{{ level }}</p>
+  </div>
+  <div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-4">
+    <p class="text-xs font-medium text-light-on-surface-variant">Total XP</p>
+    <p class="font-display font-bold text-2xl text-xp-gold mt-1">{{ total_xp }}</p>
+  </div>
+  <div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-4">
+    <p class="text-xs font-medium text-light-on-surface-variant">Current Streak</p>
+    <p class="font-display font-bold text-2xl text-streak-flame mt-1">{{ current_streak }}</p>
+  </div>
+  <div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-4">
+    <p class="text-xs font-medium text-light-on-surface-variant">Best Streak</p>
+    <p class="font-display font-bold text-2xl text-indigo-brand mt-1">{{ best_streak }}</p>
+  </div>
+</div>
+
+<div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-6 mb-6">
+  <h2 class="font-display font-bold text-lg text-light-on-surface mb-4">Account Settings</h2>
+  <form method="post" action="/profile" class="space-y-4 max-w-md">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <div>
+      <label for="display_name" class="block text-sm font-medium text-light-on-surface mb-1">Display name</label>
+      <input id="display_name" name="display_name" type="text" value="{{ current_user.display_name }}" required class="w-full rounded-xl border-light-outline-variant bg-light-surface text-sm">
+    </div>
+    <div>
+      <label for="timezone" class="block text-sm font-medium text-light-on-surface mb-1">Time zone</label>
+      <input id="timezone" name="timezone" type="text" value="{{ current_user.timezone }}" required class="w-full rounded-xl border-light-outline-variant bg-light-surface text-sm">
+    </div>
+    <label class="inline-flex items-center gap-2 text-sm text-light-on-surface">
+      <input type="checkbox" name="show_on_leaderboard" {% if current_user.show_on_leaderboard %}checked{% endif %} class="rounded border-light-outline-variant text-indigo-brand focus:ring-indigo-brand">
+      Show my profile on the public leaderboard
+    </label>
+    <div>
+      <button type="submit" class="px-5 py-2.5 rounded-xl bg-indigo-brand text-white text-sm font-semibold hover:bg-indigo-700 transition">Save Settings</button>
+    </div>
+  </form>
+</div>
+
+<div class="bg-light-surface-bright rounded-2xl border border-light-error/30 p-6">
+  <h2 class="font-display font-bold text-base text-light-error mb-1">Danger Zone</h2>
+  <p class="text-sm text-light-on-surface-variant mb-4">Permanently delete your account, subjects, schedule, and XP history.</p>
+  <form method="post" action="/account/delete" onsubmit="return confirm('Delete your account and all study data? This cannot be undone.');">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}">
+    <button type="submit" class="px-4 py-2 rounded-xl bg-light-error text-white text-sm font-semibold hover:opacity-90">Delete Account</button>
+  </form>
+</div>
+{% endblock %}

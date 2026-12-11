@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% set active_nav = 'leaderboard' %}
+{% block title %}Leaderboard — Plan4U{% endblock %}
+{% block content %}
+<div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+  <div>
+    <h1 class="font-display font-bold text-2xl md:text-3xl text-light-on-surface">Leaderboard</h1>
+    <p class="text-sm text-light-on-surface-variant">Compete fairly with daily XP caps.</p>
+  </div>
+  <div class="inline-flex rounded-xl bg-light-surface-container p-1">
+    <a href="/leaderboard?period=week" class="px-4 py-1.5 rounded-lg text-sm font-semibold {% if period == 'week' %}bg-white text-light-on-surface shadow-sm{% else %}text-light-on-surface-variant hover:text-light-on-surface{% endif %}">This Week</a>
+    <a href="/leaderboard?period=all" class="px-4 py-1.5 rounded-lg text-sm font-semibold {% if period == 'all' %}bg-white text-light-on-surface shadow-sm{% else %}text-light-on-surface-variant hover:text-light-on-surface{% endif %}">All Time</a>
+  </div>
+</div>
+
+{% if own_entry %}
+<div class="mb-5 bg-light-primary-container text-light-on-primary-container rounded-2xl p-4 flex items-center justify-between">
+  <div class="flex items-center gap-3">
+    <span class="font-display font-extrabold text-lg">#{{ own_entry.rank }}</span>
+    <div>
+      <p class="font-display font-bold text-sm">{{ own_entry.display_name }} (You)</p>
+      <p class="text-xs opacity-80">Level {{ own_entry.level }}</p>
+    </div>
+  </div>
+  <span class="font-display font-bold text-sm">{{ own_entry.xp }} XP</span>
+</div>
+{% endif %}
+
+{% if entries %}
+<div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 divide-y divide-light-outline-variant/40">
+  {% for entry in entries %}
+  <div class="p-4 flex items-center justify-between gap-4 {% if entry.is_current_user %}bg-light-surface-container-low{% endif %}">
+    <div class="flex items-center gap-3 min-w-0">
+      <span class="w-8 text-center font-display font-bold text-sm {% if entry.rank <= 3 %}text-xp-gold{% else %}text-light-on-surface-variant{% endif %}">#{{ entry.rank }}</span>
+      <div class="min-w-0">
+        <p class="font-display font-semibold text-sm text-light-on-surface truncate">
+          {{ entry.display_name }}{% if entry.is_current_user %} <span class="text-xs text-indigo-brand">(You)</span>{% endif %}
+        </p>
+        <p class="text-xs text-light-on-surface-variant">Level {{ entry.level }}</p>
+      </div>
+    </div>
+    <span class="font-display font-bold text-sm text-xp-gold shrink-0">{{ entry.xp }} XP</span>
+  </div>
+  {% endfor %}
+</div>
+{% else %}
+<div class="bg-light-surface-bright rounded-2xl border border-light-outline-variant/60 p-10 text-center">
+  <span class="material-symbols-rounded text-4xl text-xp-gold mb-2">emoji_events</span>
+  <h2 class="font-display font-bold text-lg text-light-on-surface mb-1">No rankings yet</h2>
+  <p class="text-sm text-light-on-surface-variant">Complete study tasks to earn XP and appear on the leaderboard.</p>
+</div>
+{% endif %}
+{% endblock %}
